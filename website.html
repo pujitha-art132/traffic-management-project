@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Ambulance Traffic System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    color: #1e293b;
+}
+
+header {
+    background: #14243a;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 26px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+h2 {
+    text-align: center;
+}
+
+.signals {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.signal-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 3px 12px #0001;
+}
+
+.traffic-light {
+    background: #222;
+    width: 65px;
+    padding: 10px;
+    border-radius: 30px;
+    margin: 15px auto;
+}
+
+.light {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #555;
+    margin: 7px auto;
+}
+
+.red.active {
+    background: red;
+    box-shadow: 0 0 15px red;
+}
+
+.green.active {
+    background: #00d65b;
+    box-shadow: 0 0 15px #00d65b;
+}
+
+.controls {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+button, select {
+    padding: 12px 18px;
+    margin: 8px;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.normal {
+    background: #2563eb;
+    color: white;
+}
+
+.emergency {
+    background: #dc2626;
+    color: white;
+}
+
+.reset {
+    background: #475569;
+    color: white;
+}
+
+#status {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 20px;
+    color: #2563eb;
+}
+
+@media(max-width: 500px) {
+    .signals {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🚑 Smart Ambulance Traffic System</h1>
+    <p>Emergency Vehicle Priority Management</p>
+</header>
+
+<div class="container">
+
+    <h2>Traffic Signal Monitoring</h2>
+
+    <div class="signals">
+
+        <div class="signal-card">
+            <h3>North Road</h3>
+            <div class="traffic-light">
+                <div class="light red" id="North-red"></div>
+                <div class="light green" id="North-green"></div>
+            </div>
+            <p id="North-status">RED</p>
+        </div>
+
+        <div class="signal-card">
+            <h3>South Road</h3>
+            <div class="traffic-light">
+                <div class="light red" id="South-red"></div>
+                <div class="light green" id="South-green"></div>
+            </div>
+            <p id="South-status">RED</p>
+        </div>
+
+        <div class="signal-card">
+            <h3>East Road</h3>
+            <div class="traffic-light">
+                <div class="light red" id="East-red"></div>
+                <div class="light green" id="East-green"></div>
+            </div>
+            <p id="East-status">RED</p>
+        </div>
+
+        <div class="signal-card">
+            <h3>West Road</h3>
+            <div class="traffic-light">
+                <div class="light red" id="West-red"></div>
+                <div class="light green" id="West-green"></div>
+            </div>
+            <p id="West-status">RED</p>
+        </div>
+
+    </div>
+
+    <div class="controls">
+
+        <h2>Traffic Control Panel</h2>
+
+        <button class="normal" onclick="normalTraffic()">
+            Normal Traffic
+        </button>
+
+        <br>
+
+        <h3>🚑 Ambulance Emergency</h3>
+
+        <select id="road">
+            <option value="">Select Ambulance Road</option>
+            <option value="North">North</option>
+            <option value="South">South</option>
+            <option value="East">East</option>
+            <option value="West">West</option>
+        </select>
+
+        <button class="emergency" onclick="emergencyMode()">
+            Activate Emergency
+        </button>
+
+        <br>
+
+        <button class="reset" onclick="resetSignals()">
+            Reset Signals
+        </button>
+
+        <p id="status">System Ready</p>
+
+    </div>
+</div>
+
+<script>
+
+const roads = ["North", "South", "East", "West"];
+
+function setSignal(road, color) {
+
+    roads.forEach(r => {
+        document.getElementById(r + "-red")
+            .classList.remove("active");
+
+        document.getElementById(r + "-green")
+            .classList.remove("active");
+    });
+
+    roads.forEach(r => {
+        let selectedColor = (r === road) ? color : "RED";
+
+        document.getElementById(r + "-" +
+            selectedColor.toLowerCase())
+            .classList.add("active");
+
+        document.getElementById(r + "-status")
+            .innerText = selectedColor;
+    });
+}
+
+function normalTraffic() {
+    setSignal("North", "GREEN");
+
+    document.getElementById("status").innerText =
+        "Normal Traffic: North Road GREEN";
+}
+
+function emergencyMode() {
+
+    let road = document.getElementById("road").value;
+
+    if (!road) {
+        alert("Please select ambulance road!");
+        return;
+    }
+
+    setSignal(road, "GREEN");
+
+    document.getElementById("status").innerText =
+        "🚑 Emergency Activated! " + road +
+        " Road GREEN. Other Roads RED.";
+}
+
+function resetSignals() {
+
+    roads.forEach(road => {
+
+        document.getElementById(road + "-red")
+            .classList.add("active");
+
+        document.getElementById(road + "-green")
+            .classList.remove("active");
+
+        document.getElementById(road + "-status")
+            .innerText = "RED";
+    });
+
+    document.getElementById("road").value = "";
+
+    document.getElementById("status").innerText =
+        "All Signals Reset";
+}
+
+resetSignals();
+
+</script>
+
+</body>
+</html>
